@@ -1,15 +1,9 @@
-###
-# main_str.py
-# This script provides a GUI for converting Bambu 3mf files to Prusa 3mf files.
-# It allows users to select input and output files, decompress the input zip file,
-# process the 3mf files, and generate a new 3mf file with the converted content.
-# The script uses lxml for XML parsing and tkinter for the GUI.
-# @Author: Jaime C. Acosta
-# @Date: 2025-08-09
-# @Version: 1.0
-# @License: GPL 3.0
-# @Description: A GUI application to convert Bambu 3mf files to Prusa 3mf files.
-###
+"""This script provides a GUI for converting Bambu 3mf files to Prusa 3mf files.
+
+It allows users to select input and output files, decompress the input zip file,
+process the 3mf files, and generate a new 3mf file with the converted content.
+The script uses lxml for XML parsing and tkinter for the GUI.
+"""
 import os
 import shutil
 import tempfile
@@ -22,8 +16,14 @@ import lxml.etree as ET
 from pathlib import Path
 
 class ZipProcessorGUI:
+    """A GUI application for converting Bambu 3mf files to Prusa 3mf files."""
 
     def __init__(self, master):
+        """Initializes the ZipProcessorGUI.
+
+        Args:
+            master: The root tkinter window.
+        """
         logging.debug("Initializing ZipProcessorGUI")
         self.master = master
         master.title("Bambu2Prusa 3mf Processor")
@@ -62,18 +62,28 @@ class ZipProcessorGUI:
         self.prusa_model_paths = {}
 
     def select_input(self):
+        """Opens a file dialog to select the input Bambu 3mf file."""
         logging.debug("Selecting input file")
         # Use filedialog to select a 3mf file
         self.input_file = filedialog.askopenfilename(filetypes=[("3mf files", "*.3mf")])
         self.status_label.config(text=f"Input file selected: {os.path.basename(self.input_file)}")
 
     def select_output(self):
+        """Opens a file dialog to select the output Prusa 3mf file."""
         logging.debug("Selecting output file")
         # Use filedialog to select an output file
         self.output_file = filedialog.asksaveasfilename(defaultextension=".3mf", filetypes=[("3mf files", "*.3mf")])
         self.status_label.config(text=f"Output file selected: {os.path.basename(self.output_file)}")
 
     def decompress_zip(self, input_file=None):
+        """Decompresses a zip file to a temporary directory.
+
+        Args:
+            input_file (str, optional): The path to the input zip file. Defaults to None.
+
+        Returns:
+            str: The path to the temporary directory containing the extracted files.
+        """
         # Decompress the zip file to a temporary directory
         logging.debug("Decompressing zip file")
         if input_file == None:
@@ -92,6 +102,13 @@ class ZipProcessorGUI:
         return tempdir
             
     def bambu3mf2prusa3mf(self, input_file=None, output_file=None, extracted_path=None):
+        """Converts a Bambu 3mf file to a Prusa 3mf file.
+
+        Args:
+            input_file (str, optional): The path to the input Bambu 3mf file. Defaults to None.
+            output_file (str, optional): The path to the output Prusa 3mf file. Defaults to None.
+            extracted_path (str, optional): The path to the directory containing the extracted 3mf files. Defaults to None.
+        """
         logging.debug("Converting Bambu 3mf to Prusa 3mf")
         # Check if input and output files are provided
         try:
@@ -142,6 +159,14 @@ class ZipProcessorGUI:
             self.cleanup()
             
     def model_convert_re(self, bmodel_path):
+        """Converts a Bambu model file to a Prusa model file using regex and XML parsing.
+
+        Args:
+            bmodel_path (str): The path to the Bambu model file.
+
+        Returns:
+            tuple: A tuple containing the model filename and a dictionary of relevant objects.
+        """
         logging.debug(f"Processing model file: {bmodel_path}")
         # Check if the file exists
         if not os.path.exists(bmodel_path):
@@ -192,6 +217,14 @@ class ZipProcessorGUI:
         return model_filename, relevant_objects
         
     def inject_bobject2pobject(self, bobjects):
+        """Injects Bambu objects into the Prusa model template.
+
+        Args:
+            bobjects (dict): A dictionary of Bambu objects to inject into the template.
+
+        Returns:
+            lxml.etree._Element: The root element of the modified Prusa model.
+        """
         logging.debug("Injecting Bambu objects into Prusa model template")
         if not bobjects:
             logging.warning("No objects to inject into the template. Will use empty template.")
@@ -231,6 +264,12 @@ class ZipProcessorGUI:
             logging.error(f"An error occurred: {e}")
 
     def compress_zip(self, ifolder_path, output_file=None):
+        """Compresses a folder into a zip file.
+
+        Args:
+            ifolder_path (str): The path to the folder to compress.
+            output_file (str, optional): The path to the output zip file. Defaults to None.
+        """
         logging.debug("Compressing files into zip")
         # Check if the input folder path is provided
         if not ifolder_path:
@@ -249,6 +288,12 @@ class ZipProcessorGUI:
         self.status_label.config(text=f"Output file created: {os.path.basename(output_file)}")
 
     def write_prusa_model(self, filename, prusa_model):
+        """Writes the Prusa model to a file.
+
+        Args:
+            filename (str): The name of the output file.
+            prusa_model (lxml.etree._Element): The root element of the Prusa model.
+        """
         logging.debug("Writing Prusa object")
         # This function is a placeholder for any additional processing needed
         tempdir = self.temp_3mf_dir
@@ -267,6 +312,12 @@ class ZipProcessorGUI:
             logging.error(f"An error occurred while writing Prusa object: {e}")
 
     def generate3mf_file(self, final_prusamodels, output_file=None):
+        """Generates the final 3mf file structure.
+
+        Args:
+            final_prusamodels (list): A list of the final Prusa model filenames.
+            output_file (str, optional): The path to the output 3mf file. Defaults to None.
+        """
         logging.debug("Generating 3mf file structure")
         # Check if the output file is provided
         if output_file is None:
@@ -319,6 +370,7 @@ class ZipProcessorGUI:
             logging.error(f"An error occurred while generating 3mf file structure: {e}")
 
     def cleanup(self):
+        """Cleans up temporary files and directories."""
         logging.debug("Cleaning up temporary files")
         # Clear the temporary directory and reset the model paths
         self.bambu_model_paths = []
@@ -331,6 +383,7 @@ class ZipProcessorGUI:
         self.status_label.config(text="Temporary files cleaned up.")
 
 def main():
+    """The main function to run the application."""
     root = Tk()
     app = ZipProcessorGUI(root)
     root.mainloop()
